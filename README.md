@@ -1,2 +1,5 @@
-# codeatlas
-Graph-powered repository intelligence platform that transforms source code into interactive architecture graphs for dependency analysis, impact prediction, and repository observability.
+# CodeAtlas
+
+> Google Maps for your Codebase.
+
+CodeAtlas is a graph-powered repository intelligence platform that transforms source code into interactive dependency graphs, enabling developers to understand software architecture, analyze change impact, and improve repository observability.
