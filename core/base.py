@@ -1,20 +1,19 @@
 from abc import ABC, abstractmethod
-from typing import List, Optional
-from .ir_models import CodeAtlasIR
+from typing import List, Optional, Dict
+from .ir_models import CodeAtlasIR, IRNode, IREdge
 
 class BaseFrameworkDetector(ABC):
     @abstractmethod
     def detect(self, files: List[str]) -> Optional[str]:
-        """
-        Scans a list of repository files to detect if this specific framework is used.
-        Returns the framework name (e.g., 'fastapi') if detected, or None.
-        """
         pass
 
 class BaseLanguageAdapter(ABC):
     @abstractmethod
-    def generate_ir(self, tree_sitter_ast, filepath: str) -> CodeAtlasIR:
-        """
-        Parses a language-specific tree-sitter AST and normalizes it into the generic CodeAtlas IR.
-        """
+    def parse_nodes(self, source_code: bytes, filepath: str) -> List[IRNode]:
+        """Pass 1: Extracts structural nodes (Classes, Functions, Routes)"""
+        pass
+        
+    @abstractmethod
+    def parse_edges(self, source_code: bytes, filepath: str, global_node_lookup: Dict[str, str]) -> List[IREdge]:
+        """Pass 2: Extracts dependency edges (Calls, Imports) using global repository context"""
         pass

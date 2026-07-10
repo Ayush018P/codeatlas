@@ -10,22 +10,24 @@ def db_insert():
     pass
     """
     adapter = PythonAdapter()
-    ir = adapter.generate_ir(source_code, "app/services/user_service.py")
+    nodes = adapter.parse_nodes(source_code, "app/services/user_service.py")
     
-    # Assert nodes
-    assert len(ir.nodes) == 3, f"Expected 3 nodes, got {len(ir.nodes)}"
-    node_types = [n.type for n in ir.nodes]
-    node_names = [n.name for n in ir.nodes]
+    assert len(nodes) == 3, f"Expected 3 nodes, got {len(nodes)}"
+    node_types = [n.type for n in nodes]
+    node_names = [n.name for n in nodes]
     
     assert "SERVICE" in node_types
     assert "UserService" in node_names
     assert "create_user" in node_names
     assert "db_insert" in node_names
     
-    # Assert edges
-    assert len(ir.edges) == 1, "Expected 1 edge (create_user -> db_insert)"
-    assert ir.edges[0].type == "CALLS"
-    assert ir.edges[0].confidence == 1.0
+    # Global context lookup
+    node_lookup = {n.name: n.id for n in nodes}
+    
+    edges = adapter.parse_edges(source_code, "app/services/user_service.py", node_lookup)
+    assert len(edges) == 1, "Expected 1 edge (create_user -> db_insert)"
+    assert edges[0].type == "CALLS"
+    assert edges[0].confidence == 1.0
 
 def test_python_adapter_detects_api_routes():
     source_code = b"""
@@ -34,9 +36,9 @@ def login_route():
     pass
     """
     adapter = PythonAdapter()
-    ir = adapter.generate_ir(source_code, "app/api/auth.py")
+    nodes = adapter.parse_nodes(source_code, "app/api/auth.py")
     
-    assert len(ir.nodes) == 1
-    assert ir.nodes[0].type == "API_ROUTE"
-    assert ir.nodes[0].framework == "fastapi"
-    assert ir.nodes[0].name == "login_route"
+    assert len(nodes) == 1
+    assert nodes[0].type == "API_ROUTE"
+    assert nodes[0].framework == "fastapi"
+    assert nodes[0].name == "login_route"
