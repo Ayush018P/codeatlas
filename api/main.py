@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List, Dict, Any
 from core.orchestrator import CodeAtlasOrchestrator
@@ -6,6 +7,14 @@ from core.graph_builder import CodeAtlasGraph
 import os
 
 app = FastAPI(title="CodeAtlas Action Dashboard API", version="0.1.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Global singleton for the graph engine (for V1 simplicity)
 graph_engine = CodeAtlasGraph()
